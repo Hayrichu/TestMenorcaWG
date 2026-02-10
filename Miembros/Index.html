@@ -182,18 +182,30 @@
   <script>
     // Cargar información del usuario al iniciar
     window.onload = function() {
-      loadMemberInfo();
+      checkAndAuthorize();
     };
     
-    function loadMemberInfo() {
+    function checkAndAuthorize() {
       google.script.run
-        .withSuccessHandler(onSuccess)
-        .withFailureHandler(onError)
+        .withSuccessHandler(function(email) {
+          if (email) {
+            loadMemberInfo(email);
+          } else {
+            // El usuario no ha autorizado
+            showError('Por favor, autoriza la aplicación para continuar');
+          }
+        })
+        .withFailureHandler(function(error) {
+          if (error.message.includes('Authorization')) {
+            showError('Necesitas autorizar la aplicación. Recarga la página y acepta los permisos.');
+          } else {
+            showError('Error: ' + error.message);
+          }
+        })
         .getUserEmail();
     }
     
-    function onSuccess(email) {
-      // Obtener información del miembro
+    function loadMemberInfo(email) {
       google.script.run
         .withSuccessHandler(showMemberInfo)
         .withFailureHandler(onError)
